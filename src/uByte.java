@@ -18,7 +18,16 @@ public class uByte {
     {
         this.number = arr;
     }
+    uByte(byte b)
+    {
+        this.SetNumber(b);
+    }
 
+    public void SetNumber(uByte b)
+    {
+        this.number = b.number;
+        this.index = b.index;
+    }
     public void SetNumber(byte b)
     {
         int c = 0;
@@ -109,6 +118,15 @@ public class uByte {
         return true;
     }
 
+    public boolean Equels(uByte b)
+    {
+        for (int i = 0; i < 8; i++)
+        {
+            if(this.number[i] != b.number[i])return false;
+        }
+        return true;
+    }
+
     public void Multiply(uByte b)
     {
         uByte res = new uByte();
@@ -151,6 +169,16 @@ public class uByte {
         }
 
         this.number = res;
+    }
+
+    public String toString()
+    {
+        int res_int = 0;
+        for(int i = this.number.length-1; i >=0; i--)
+        {
+            if(this.number[i])res_int += Math.pow(2,this.number.length-1-i);
+        }
+        return String.valueOf(res_int);
     }
 
 

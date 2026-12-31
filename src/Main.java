@@ -1,53 +1,50 @@
 public class Main {
     private enum Opcode
     {
-        OP_PUSH(0x01),
-        OP_ADD(0x02),
-        OP_SHOW(0x03),
-        OP_STOP(0x04);
+        OP_PUSH(new uByte((byte)0x01)),
+        OP_ADD(new uByte((byte)0x02)),
+        OP_SHOW(new uByte((byte)0x03)),
+        OP_STOP(new uByte((byte)0x04));
 
-        private final byte byte_code;
-        private static Opcode[] Table = new Opcode[256];
+        private final uByte byte_code;
 
-        Opcode(int byte_code)
+        Opcode(uByte byte_code)
         {
-            this.byte_code = (byte)byte_code;
+            this.byte_code = byte_code;
         }
 
-        static
-        {
-            for (Opcode v : values())
-            {
-                Table[v.byte_code] = v;
-            }
-        }
 
-        public byte GetByteCode()
+        public uByte GetByteCode()
         {
             return this.byte_code;
         }
 
-        public static Opcode of(byte byte_code)
+        public static Opcode of(uByte byte_code)
         {
-            Opcode v = Table[byte_code];
-            if(v != null)return v;
+            for(Opcode v : values())
+            {
+                if(v.GetByteCode().Equels(byte_code))
+                {
+                    return v;
+                }
+            }
             throw new RuntimeException("this byte_code does not present in standart library of byte_code");
         }
     }
 
     public static class Memory
     {
-        private static byte[] code_memory;
+        private static uByte[] code_memory;
         private static Stacks[] frames;
         private static Stacks heap;
 
         private static int registerPC = 0;
 
-        public static byte GetByte()
+        public static uByte GetByte()
         {
             return code_memory[registerPC++];
         }
-        public static void InICodeMemory(byte[] code)
+        public static void InICodeMemory(uByte[] code)
         {
             code_memory = code;
         }
@@ -78,12 +75,12 @@ public class Main {
 
         public static void StartProcess()
         {
-            Memory.InICodeMemory(new byte[]
+            Memory.InICodeMemory(new uByte[]
                     {
                             Opcode.OP_PUSH.GetByteCode(),
-                            0x01,
+                            new uByte((byte)0x19),
                             Opcode.OP_PUSH.GetByteCode(),
-                            0x02,
+                            new uByte((byte)0x19),
                             Opcode.OP_ADD.GetByteCode(),
                             Opcode.OP_SHOW.GetByteCode(),
                             Opcode.OP_STOP.GetByteCode()
@@ -106,8 +103,8 @@ public class Main {
                         Add(st, (byte)0x01, (byte)0x01);
                         break;
                     case OP_SHOW:
-                        byte b = st.RemoveToStack();
-                        System.out.println(b);
+                        uByte b = st.RemoveToStack();
+                        System.out.println(b.toString());
                         st.AddToStack(b);
                         break;
                     case OP_STOP: return;
@@ -117,7 +114,7 @@ public class Main {
 
         public static void Add(Stacks st, byte size_a, byte size_b)
         {
-            byte[] a = new byte[size_a], b = new byte[size_b];
+            uByte[] a = new uByte[size_a], b = new uByte[size_b];
 
             for(byte i = 0; i < size_a; i++)
             {
@@ -129,9 +126,9 @@ public class Main {
             }
 
             byte index = 0;
-            byte c = 0;
+            uByte c = new uByte((byte)0);
             byte bigger;
-            byte[] tmp_arr;
+            uByte[] tmp_arr;
 
             if(size_a>size_b){
                 bigger = size_a;
@@ -143,29 +140,50 @@ public class Main {
                 b = tmp_arr;
             }
 
-            byte[] res = new byte[bigger+1];
+            uByte[] res = new uByte[bigger+1];
+            for(byte i = 0; i < bigger+1; i++)
+            {
+                res[i] = new uByte();
+            }
 
             for(byte k = 0; k < bigger; k++)
             {
                 if(b.length <= k){
-                    res[index++] = (byte)(a[k]+c);
-                    c = 0;
+                    uByte b_tmp = new uByte(a[k]);
+                    b_tmp.Plus(c);
+
+                    res[index++].SetNumber(b_tmp);
+                    c.SetNumber((byte)0);
                     break;
                 }
 
-                byte f = (byte)(Byte.MAX_VALUE - a[k]);
-                if(f >= b[k]+c){
-                    res[index++] = (byte)(a[k]+ b[k]+ c);
-                    c = 0;
+
+                uByte f = new uByte(Byte.MIN_VALUE);
+                f.Minus(a[k]);
+
+
+                uByte b_tmp = new uByte(b[k]);
+                b_tmp.Plus(c);
+
+                if(f.Bigger(b_tmp)){
+                    res[index].Plus(a[k]);
+                    res[index].Plus(b[k]);
+                    res[index].Plus(c);
+                    c = new uByte((byte)0);
+                    index++;
                 }
                 else {
-                    res[index++] = (byte)(b[k] - f - 1+ c);
-                    c = 0;
-                    c++;
+                    res[index].Plus(b[k]);
+                    res[index].Minus(f);
+                    res[index].Minus(new uByte((byte)0x01));
+                    res[index].Plus(c);
+                    c = new uByte((byte)0);;
+                    c.Plus(new uByte((byte)1));
+                    index++;
                 }
 
             }
-            if(c != 0)res[index++] = c;
+            if(!c.Equels(new uByte((byte)0)))res[index++] = c;
 
             for(int i = index; i >= 0; i--)
             {
