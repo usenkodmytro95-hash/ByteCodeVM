@@ -1,6 +1,5 @@
 public class uByte {
     private boolean[] number = new boolean[8];
-    private byte index = 0;
 
 
     uByte()
@@ -11,7 +10,6 @@ public class uByte {
     uByte(uByte b)
     {
         this.number = b.number.clone();
-        this.index = b.index;
     }
 
     uByte(boolean[] arr)
@@ -25,8 +23,8 @@ public class uByte {
 
     public void SetNumber(uByte b)
     {
-        this.number = b.number;
-        this.index = b.index;
+        if(b != null)this.number = b.number.clone();
+        else this.number = b.number;
     }
     public void SetNumber(byte b)
     {
@@ -42,12 +40,10 @@ public class uByte {
             if(c % 2 > 0)number[i] = true;
             else number[i] = false;
 
-            index++;
             c /= 2;
 
         }
 
-        //RemoveZero();
     }
 
     public boolean[] GetNumber()
@@ -55,17 +51,7 @@ public class uByte {
         return this.number;
     }
 
-    private void RemoveZero()
-    {
-        boolean[] tmp = new boolean[8];
-        for (byte i = (byte)(((byte)(number.length)) - index), k = 0;i < number.length;i++,k++)
-        {
-            tmp[k] = number[i];
-        }
-        number = tmp;
-    }
-
-    public void Plus(uByte b)
+    public boolean Plus(uByte b)
     {
         boolean c = false;
         for (int i = 7; i >= 0; i--)
@@ -82,6 +68,7 @@ public class uByte {
                 c = false;
             }
         }
+        return c;
         //RemoveZero();
     }
 

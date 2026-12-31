@@ -78,9 +78,9 @@ public class Main {
             Memory.InICodeMemory(new uByte[]
                     {
                             Opcode.OP_PUSH.GetByteCode(),
-                            new uByte((byte)0x19),
+                            new uByte((byte)0xAA),
                             Opcode.OP_PUSH.GetByteCode(),
-                            new uByte((byte)0x19),
+                            new uByte((byte)0xAB),
                             Opcode.OP_ADD.GetByteCode(),
                             Opcode.OP_SHOW.GetByteCode(),
                             Opcode.OP_STOP.GetByteCode()
@@ -103,8 +103,11 @@ public class Main {
                         Add(st, (byte)0x01, (byte)0x01);
                         break;
                     case OP_SHOW:
-                        uByte b = st.RemoveToStack();
-                        System.out.println(b.toString());
+                        uByte b[] = st.RemoveToStack((byte)2);
+                        for(int i = 0; i < 2;i++)
+                        {
+                            System.out.println(b[i].toString());
+                        }
                         st.AddToStack(b);
                         break;
                     case OP_STOP: return;
@@ -112,83 +115,30 @@ public class Main {
             }
         }
 
-        public static void Add(Stacks st, byte size_a, byte size_b)
-        {
+        public static void Add(Stacks st, byte size_a, byte size_b) {
             uByte[] a = new uByte[size_a], b = new uByte[size_b];
 
-            for(byte i = 0; i < size_a; i++)
-            {
-                a[i] = st.RemoveToStack();
-            }
-            for(byte i = 0; i < size_b; i++)
-            {
-                b[i] = st.RemoveToStack();
-            }
+            for (int i = 0; i < size_a; i++) a[i] = st.RemoveToStack();
+            for (int i = 0; i < size_b; i++) b[i] = st.RemoveToStack();
 
-            byte index = 0;
-            uByte c = new uByte((byte)0);
-            byte bigger;
-            uByte[] tmp_arr;
-
-            if(size_a>size_b){
-                bigger = size_a;
-            }
-            else {
-                bigger = size_b;
-                tmp_arr = a;
+            if (a.length < b.length) {
+                uByte[] t = a;
                 a = b;
-                b = tmp_arr;
+                b = t;
             }
 
-            uByte[] res = new uByte[bigger+1];
-            for(byte i = 0; i < bigger+1; i++)
-            {
-                res[i] = new uByte();
+            uByte[] res = new uByte[a.length];
+            boolean carry = false;
+
+            for (int k = 0; k < a.length; k++) {
+                uByte sum = new uByte(a[k]);
+                boolean c1 = k < b.length && sum.Plus(b[k]);
+                boolean c2 = carry && sum.Plus(new uByte((byte) 1));
+                carry = c1 || c2;
+                res[k] = sum;
             }
-
-            for(byte k = 0; k < bigger; k++)
-            {
-                if(b.length <= k){
-                    uByte b_tmp = new uByte(a[k]);
-                    b_tmp.Plus(c);
-
-                    res[index++].SetNumber(b_tmp);
-                    c.SetNumber((byte)0);
-                    break;
-                }
-
-
-                uByte f = new uByte(Byte.MIN_VALUE);
-                f.Minus(a[k]);
-
-
-                uByte b_tmp = new uByte(b[k]);
-                b_tmp.Plus(c);
-
-                if(f.Bigger(b_tmp)){
-                    res[index].Plus(a[k]);
-                    res[index].Plus(b[k]);
-                    res[index].Plus(c);
-                    c = new uByte((byte)0);
-                    index++;
-                }
-                else {
-                    res[index].Plus(b[k]);
-                    res[index].Minus(f);
-                    res[index].Minus(new uByte((byte)0x01));
-                    res[index].Plus(c);
-                    c = new uByte((byte)0);;
-                    c.Plus(new uByte((byte)1));
-                    index++;
-                }
-
-            }
-            if(!c.Equels(new uByte((byte)0)))res[index++] = c;
-
-            for(int i = index; i >= 0; i--)
-            {
-                st.AddToStack(res[i]);
-            }
+            if (carry) st.AddToStack(new uByte((byte) 1));
+            for (int i = res.length - 1; i >= 0; i--) st.AddToStack(res[i]);
         }
 
     }
