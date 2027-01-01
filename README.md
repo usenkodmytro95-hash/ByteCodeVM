@@ -14,7 +14,6 @@ Work in progress.
 
 - Understand how numbers and arithmetic work at the bit level
 - Understand how a virtual machine executes bytecode
-- Practice Git, testing and automation
 
 ## How to run
 
